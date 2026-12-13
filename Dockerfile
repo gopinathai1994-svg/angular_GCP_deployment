@@ -16,7 +16,7 @@ RUN npm run build -- --configuration production
 FROM nginx:alpine
 
 # ⚠️ Unga actual dist folder name podunga (PART 2-la check pannadhu)
-COPY --from=build /app/dist/healthcare-employee-app/browser/usr/share/nginx/html
+COPY --from=build /app/dist/healthcare-employee-app/browser /usr/share/nginx/html
 
 # Nginx config copy
 COPY nginx.conf /etc/nginx/conf.d/default.conf
