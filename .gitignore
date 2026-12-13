@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+gcp-key.json
+.env
+tmp
+out-tsc
+.vscode
+.angular/cache

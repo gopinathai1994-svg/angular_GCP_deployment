@@ -1,0 +1,250 @@
+<div class="app-shell">
+
+  <!-- ===== PREMIUM HEADER ===== -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div>
+        <h1>Healthcare Employee Management</h1>
+        <span class="brand-sub">Administration Console</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip">
+        <div class="user-avatar">GA</div>
+        <div class="user-info">
+          <strong>Gopinath A</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()" title="Logout">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ===== ANIMATED STAT CARDS ===== -->
+    <section class="stats-grid">
+      <div class="stat-card s1">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-body"><h3>{{ stats().total }}</h3><p>Total Employees</p></div>
+      </div>
+      <div class="stat-card s2">
+        <div class="stat-icon"><i class="bi bi-capsule"></i></div>
+        <div class="stat-body"><h3>{{ stats().doctors }}</h3><p>Doctors</p></div>
+      </div>
+      <div class="stat-card s3">
+        <div class="stat-icon"><i class="bi bi-bandaid-fill"></i></div>
+        <div class="stat-body"><h3>{{ stats().nurses }}</h3><p>Nurses</p></div>
+      </div>
+      <div class="stat-card s4">
+        <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="stat-body"><h3>{{ stats().active }}</h3><p>Active Staff</p></div>
+      </div>
+    </section>
+
+    <!-- ===== TOOLBAR ===== -->
+    <section class="toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search by name, email, role, department..."
+               [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)">
+        @if (searchTerm()) {
+          <button class="clear-btn" (click)="searchTerm.set('')"><i class="bi bi-x-circle-fill"></i></button>
+        }
+      </div>
+      <select class="dept-select" [value]="filterDept()" (change)="filterDept.set($any($event.target).value)">
+        <option value="All">All Departments</option>
+        @for (d of departments(); track d) { <option [value]="d">{{ d }}</option> }
+      </select>
+      <button class="add-btn" (click)="openAdd()">
+        <i class="bi bi-plus-lg"></i> Add Employee
+      </button>
+    </section>
+
+    <!-- ===== PREMIUM TABLE ===== -->
+    <section class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('id')" [class.sorted]="sortColumn()==='id'">ID <i class="bi bi-arrow-down-up"></i></th>
+              <th (click)="sortBy('name')" [class.sorted]="sortColumn()==='name'">Employee <i class="bi bi-arrow-down-up"></i></th>
+              <th (click)="sortBy('department')" [class.sorted]="sortColumn()==='department'">Department <i class="bi bi-arrow-down-up"></i></th>
+              <th (click)="sortBy('role')" [class.sorted]="sortColumn()==='role'">Role <i class="bi bi-arrow-down-up"></i></th>
+              <th (click)="sortBy('status')" [class.sorted]="sortColumn()==='status'">Status <i class="bi bi-arrow-down-up"></i></th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (emp of paged(); track emp.id; let i = $index) {
+              <tr class="row-anim" [style.--i]="i">
+                <td><span class="id-pill">#{{ emp.id }}</span></td>
+                <td>
+                  <div class="emp-cell">
+                    <div class="emp-avatar">{{ initials(emp.name) }}</div>
+                    <div>
+                      <strong>{{ emp.name }}</strong>
+                      <small>{{ emp.email }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dept-badge">{{ emp.department }}</span></td>
+                <td>{{ emp.role }}</td>
+                <td>
+                  <span class="status-badge" [class]="emp.status.toLowerCase().replace(' ','-')">
+                    <span class="dot"></span>{{ emp.status }}
+                  </span>
+                </td>
+                <td class="td-actions">
+                  <button class="act view" (click)="view(emp)" title="View"><i class="bi bi-eye-fill"></i></button>
+                  <button class="act edit" (click)="openEdit(emp)" title="Edit"><i class="bi bi-pencil-fill"></i></button>
+                  <button class="act del" (click)="askDelete(emp.id)" title="Delete"><i class="bi bi-trash-fill"></i></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="empty-state">
+                <i class="bi bi-inbox"></i> No employees found matching your criteria.
+              </td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===== PREMIUM PAGINATION ===== -->
+      <div class="pagination-bar">
+        <span class="page-info">
+          Showing {{ paged().length }} of {{ filtered().length }} entries
+        </span>
+        <div class="pager">
+          <button [disabled]="page()===1" (click)="page.set(page()-1)"><i class="bi bi-chevron-left"></i></button>
+          @for (p of pages(); track p) {
+            <button [class.active]="page()===p" (click)="page.set(p)">{{ p }}</button>
+          }
+          <button [disabled]="page()===totalPages()" (click)="page.set(page()+1)"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 Healthcare Department · Designed by <strong>GOPINATH A</strong></p>
+  </footer>
+
+  <!-- ===== ADD/EDIT MODAL ===== -->
+  @if (modalOpen()) {
+    <div class="overlay" (click)="closeModals()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2><i class="bi bi-person-{{ editingId()===null?'plus':'gear' }}-fill"></i>
+            {{ editingId()===null ? 'Add Employee' : 'Edit Employee' }}</h2>
+          <button class="close-x" (click)="closeModals()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <form [formGroup]="form" (ngSubmit)="save()" class="modal-body">
+          <div class="grid-2">
+            <div class="field">
+              <label>Full Name</label>
+              <input formControlName="name" placeholder="e.g. Dr. Arjun Kumar">
+              @if (form.get('name')?.invalid && form.get('name')?.touched) {
+                <small class="err">Name required (min 3 chars)</small> }
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input formControlName="email" placeholder="name@health.com">
+              @if (form.get('email')?.invalid && form.get('email')?.touched) {
+                <small class="err">Valid email required</small> }
+            </div>
+            <div class="field">
+              <label>Department</label>
+              <select formControlName="department">
+                <option value="">Select...</option>
+                @for (d of departments(); track d) { <option [value]="d">{{ d }}</option> }
+              </select>
+            </div>
+            <div class="field">
+              <label>Role</label>
+              <input formControlName="role" placeholder="Doctor / Nurse / Admin">
+            </div>
+            <div class="field">
+              <label>Phone (10 digits)</label>
+              <input formControlName="phone" placeholder="9876543210">
+              @if (form.get('phone')?.invalid && form.get('phone')?.touched) {
+                <small class="err">10-digit number required</small> }
+            </div>
+            <div class="field">
+              <label>Join Date</label>
+              <input type="date" formControlName="joinDate">
+            </div>
+            <div class="field full">
+              <label>Status</label>
+              <div class="radio-row">
+                @for (st of ['Active','On Leave','Inactive']; track st) {
+                  <label class="radio-pill" [class.sel]="form.get('status')?.value===st">
+                    <input type="radio" formControlName="status" [value]="st"> {{ st }}
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-primary">
+              <i class="bi bi-check2-circle"></i> {{ editingId()===null ? 'Create' : 'Update' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ===== VIEW MODAL ===== -->
+  @if (viewOpen() && selected()) {
+    <div class="overlay" (click)="closeModals()">
+      <div class="modal view-modal" (click)="$event.stopPropagation()">
+        <div class="view-banner">
+          <div class="view-avatar">{{ initials(selected()!.name) }}</div>
+          <h2>{{ selected()!.name }}</h2>
+          <p>{{ selected()!.role }} · {{ selected()!.department }}</p>
+        </div>
+        <div class="view-grid">
+          <div><i class="bi bi-envelope-fill"></i><span>{{ selected()!.email }}</span></div>
+          <div><i class="bi bi-telephone-fill"></i><span>{{ selected()!.phone }}</span></div>
+          <div><i class="bi bi-calendar-event-fill"></i><span>Joined {{ selected()!.joinDate }}</span></div>
+          <div><i class="bi bi-badge-check-fill"></i><span>{{ selected()!.status }}</span></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-ghost" (click)="closeModals()">Close</button>
+          <button class="btn-primary" (click)="openEdit(selected()!); viewOpen.set(false)">
+            <i class="bi bi-pencil-fill"></i> Edit
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===== DELETE CONFIRM ===== -->
+  @if (confirmOpen()) {
+    <div class="overlay" (click)="closeModals()">
+      <div class="modal confirm-modal" (click)="$event.stopPropagation()">
+        <div class="confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <h2>Delete Employee?</h2>
+        <p>This action cannot be undone. Are you sure?</p>
+        <div class="modal-foot center">
+          <button class="btn-ghost" (click)="closeModals()">Cancel</button>
+          <button class="btn-danger" (click)="confirmDelete()"><i class="bi bi-trash-fill"></i> Delete</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===== TOAST ===== -->
+  @if (toast()) {
+    <div class="toast" [class]="'toast ' + toast()!.type">
+      <i class="bi" [class.bi-check-circle-fill]="toast()!.type==='success'"
+         [class.bi-trash-fill]="toast()!.type==='danger'"></i>
+      {{ toast()!.msg }}
+    </div>
+  }
+</div>
