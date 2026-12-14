@@ -229,3 +229,42 @@ tbody td { padding: 14px 18px; border-bottom: 1px solid #f0f3f8; font-size: 14px
 
 @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .grid-2 { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } .user-info { display: none; } }
+
+/* ===== PREMIUM UPLOAD BUTTON ===== */
+.upload-btn {
+  padding: 14px 22px;
+  border-radius: 14px;
+  cursor: pointer;
+  background: #fff;
+  color: #4b3fbf;
+  font-weight: 600;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #e6eaf2;
+  box-shadow: 0 4px 14px rgba(30,40,90,.05);
+  transition: all .3s cubic-bezier(.4, 0, .2, 1);
+  user-select: none;
+}
+
+.upload-btn:hover {
+  border-color: #22c1a3;
+  color: #11998e;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(34,193,163,.2);
+  background: #f0fdf9;
+}
+
+.upload-btn:active {
+  transform: translateY(-1px);
+}
+
+.upload-btn i {
+  font-size: 18px;
+  transition: transform .3s;
+}
+
+.upload-btn:hover i {
+  transform: translateY(-2px) scale(1.1);
+}

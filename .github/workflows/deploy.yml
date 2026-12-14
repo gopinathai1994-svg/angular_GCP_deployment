@@ -1,47 +1,44 @@
-name: Deploy Angular to GCP
+name: Deploy Angular to AWS EC2
 
+# Eppo ellam run aaganum nu solrathu (main branch-la push panna)
 on:
   push:
     branches:
       - main
 
-env:
-  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
-  REGION: ${{ secrets.GCP_REGION }}
-  GAR_REPOSITORY: ${{ secrets.GAR_REPOSITORY }}
-  SERVICE_NAME: ${{ secrets.CLOUD_RUN_SERVICE_NAME }}
-
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: GitHub code-ai clone pannum
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      - name: Authenticate to Google Cloud
-        id: auth
-        uses: google-github-actions/auth@v2
+      # Step 2: EC2-ku SSH moolama connect aagi, Docker build & run pannum
+      - name: Deploy to AWS EC2
+        uses: appleboy/ssh-action@master
         with:
-          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
-
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Configure Docker for Artifact Registry
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
-
-      - name: Build Docker Image
-        run: docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPOSITORY }}/${{ env.SERVICE_NAME }}:${{ github.sha }} .
-
-      - name: Push Docker Image to Artifact Registry
-        run: docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPOSITORY }}/${{ env.SERVICE_NAME }}:${{ github.sha }}
-
-      - name: Deploy to Cloud Run
-        run: |
-          gcloud run deploy ${{ env.SERVICE_NAME }} \
-            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.GAR_REPOSITORY }}/${{ env.SERVICE_NAME }}:${{ github.sha }} \
-            --platform managed \
-            --region ${{ env.REGION }} \
-            --allow-unauthenticated \
-            --quiet
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # EC2-la irukura project folder-ku poga
+            cd ~/angular-app
+            
+            # GitHub-la irunthu pudhu code-ai pull panna
+            # (Note: First time manual-a clone panna vendiyathu, keela Step 6-la solren)
+            git pull origin main || git clone https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPO_NAME.git .
+            
+            # Pazhaya Docker container-ai nirthuvom
+            docker stop angular-frontend || true
+            docker rm angular-frontend || true
+            
+            # Pudhu code vechu Docker image build pannuvom
+            docker build -t angular-frontend .
+            
+            # Container-ai start pannuvom (Port 80-la run aagum)
+            docker run -d --name angular-frontend -p 80:80 angular-frontend
+            
+            # Use agatha pazhaya images-ai delete panna (Space save aagum)
+            docker image prune -f

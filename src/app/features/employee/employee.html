@@ -46,7 +46,7 @@
     </section>
 
     <!-- ===== TOOLBAR ===== -->
-    <section class="toolbar">
+    <!-- <section class="toolbar">
       <div class="search-box">
         <i class="bi bi-search"></i>
         <input type="text" placeholder="Search by name, email, role, department..."
@@ -62,8 +62,34 @@
       <button class="add-btn" (click)="openAdd()">
         <i class="bi bi-plus-lg"></i> Add Employee
       </button>
-    </section>
+    </section> -->
+<!-- ===== TOOLBAR ===== -->
+<section class="toolbar">
+  <div class="search-box">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Search by name, email, role, department..."
+           [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)">
+    @if (searchTerm()) {
+      <button class="clear-btn" (click)="searchTerm.set('')"><i class="bi bi-x-circle-fill"></i></button>
+    }
+  </div>
+  
+  <select class="dept-select" [value]="filterDept()" (change)="filterDept.set($any($event.target).value)">
+    <option value="All">All Departments</option>
+    @for (d of departments(); track d) { <option [value]="d">{{ d }}</option> }
+  </select>
 
+  <!-- 👇 NEW PREMIUM UPLOAD BUTTON (Added Here) 👇 -->
+  <label class="upload-btn">
+    <i class="bi bi-cloud-arrow-up-fill"></i>
+    <span>Upload File</span>
+    <input type="file" hidden (change)="onFileUpload($event)" accept="image/*">
+  </label>
+
+  <button class="add-btn" (click)="openAdd()">
+    <i class="bi bi-plus-lg"></i> Add Employee
+  </button>
+</section>
     <!-- ===== PREMIUM TABLE ===== -->
     <section class="table-card">
       <div class="table-scroll">

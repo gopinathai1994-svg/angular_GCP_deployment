@@ -2,6 +2,7 @@ import { Component, inject, signal, computed, effect } from '@angular/core'; // 
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth';
+import { HttpClient } from '@angular/common/http';
 
 export interface Employee {
   id: number;
@@ -115,7 +116,7 @@ export class EmployeeComponent {
   });
 
   // ✅ FIX: Use 'effect' instead of '.subscribe()' for Signals
-  constructor() {
+  constructor(private http: HttpClient) {
     effect(() => {
       this.filtered(); // Track the signal changes
       this.page.set(1); // Reset to page 1 when data changes
@@ -177,4 +178,40 @@ export class EmployeeComponent {
   }
 
   logout() { this.authService.logout(); }
+
+  // ===== FILE UPLOAD HANDLER =====
+  onFileUpload(event: any) {
+  const file = event.target.files[0];
+  
+  if (file) {
+    const originalFileName = file.name;
+    const fileSizeKB = (file.size / 1024).toFixed(2);
+    console.log(`அப்லோட் செய்யப்படும் ஃபைல்: ${originalFileName} (${fileSizeKB} KB)`);
+
+    // 1. FormData ஆப்ஜெக்டை உருவாக்குதல்
+    const formData = new FormData();
+    
+    // 2. 'file' என்ற பெயரில் உண்மையான ஃபைலை சேர்த்தல் (Backend-ல் இதைத்தான் எதிர்பார்க்கிறோம்)
+    formData.append('file', file, originalFileName);
+
+    // 3. Backend-க்கு அனுப்புதல் (Headers-ல் 'Content-Type' செட் செய்ய வேண்டாம், Angular தானாகவே சரி செய்துவிடும்)
+    this.http.post('http://localhost:3000/employees/image', formData)
+      .subscribe({
+        next: (response: any) => {
+          console.log('வெற்றி!', response);
+          const uploadedUrl = response.url; 
+          console.log('பதிவேற்றப்பட்ட படம் URL:', uploadedUrl);
+          
+          this.showToast('success', `📄 "${originalFileName}" (${fileSizeKB} KB) uploaded successfully!`);
+          
+          // Input-ஐ க்ளியர் செய்தல்
+          event.target.value = ''; 
+        },
+        error: (error: any) => {
+          console.error('தோல்வி!', error);
+          this.showToast('error', 'அப்லோட் செய்வதில் பிழை உள்ளது');
+        }
+      });
+  }
+}
 }
